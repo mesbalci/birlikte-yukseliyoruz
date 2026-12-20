@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Birlikte Yükseliyoruz</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.2/mammoth.browser.min.js"></script>
+<style>
+:root{--ink:#0e2238;--bg:#eef2f7;--card:#fff;--line:#d5dde8;--blue:#1d4f91;--gold:#f2b705;--ok:#16a34a;--no:#dc2626}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--ink);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid var(--gold)}
+header b{font-size:18px;letter-spacing:.2px}#on{font-size:13px;opacity:.9}
+nav{display:flex;gap:6px;padding:10px 12px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
+nav button,.tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font:inherit;font-size:14px;color:var(--ink);white-space:nowrap}
+nav button.a,.tabs button.a{background:var(--ink);color:#fff;border-color:var(--ink)}
+main{max-width:760px;margin:0 auto;padding:16px}h2{margin:8px 0 14px;font-size:22px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.c{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:10px;padding:16px;margin-bottom:10px;font-weight:600;cursor:pointer}
+.g .c{margin:0;min-height:96px;display:flex;flex-direction:column;justify-content:center}.c i{font-style:normal;font-size:28px}
+.top{background:#fff8dc;border:1px solid var(--gold);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.b{margin-top:14px;border:0;background:var(--blue);color:#fff;border-radius:10px;padding:12px 18px;font:inherit;font-weight:600;width:100%}
+.note{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;white-space:pre-wrap;max-width:68ch}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.q{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}.q p{margin:6px 0 10px;font-weight:600}
+.k{font-size:12px;color:var(--blue);font-weight:600}
+.o{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:10px 12px;margin-bottom:8px;font:inherit;color:var(--ink)}
+.o.ok{background:#dcfce7;border-color:var(--ok)}.o.no{background:#fee2e2;border-color:var(--no)}.ex{font-size:14px;color:#475569;margin-top:6px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden}td,th{padding:10px;text-align:left;border-bottom:1px solid var(--line);font-size:15px}th{background:var(--ink);color:#fff}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;margin-bottom:8px;background:#fff}textarea{min-height:110px}
+.f{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:16px}.f h3{margin:0 0 8px}
+#m{color:var(--blue);font-weight:600}#err{color:var(--no)}footer{text-align:center;font-size:12px;color:#64748b;padding:18px}
+.lg{max-width:380px;margin:40px auto;padding:0 16px}.lg h1{font-size:26px}
+</style></head><body><div id="app"></div>
+<script>
+const U='https://ccmstibvysonmnnarapo.supabase.co',K='sb_publishable_fEwUHKAaWlxo7NVEnZNJaA_qEZ0iQ8p';
+const sb=supabase.createClient(U,K),$=s=>document.querySelector(s),app=$('#app');
+const IC={'Krediler':'💳','Bankacılık':'🏦','Hukuk':'⚖️','Ekonomi':'📈','Genel Yetenek':'🧠','Genel Kültür':'🌍'};
+let me,fields=[],view='home',cur={},tm,secs=0,Q={},online=[],ch;
+const em=u=>u.trim().toLowerCase().replace(/\s+/g,'')+'@birlikte.app';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fm=s=>s>=3600?Math.floor(s/3600)+' sa '+Math.floor(s%3600/60)+' dk':Math.floor(s/60)+' dk';
+const nb=(v,t)=>`<button class="${view==v?'a':''}" onclick="go('${v}')">${t}</button>`;
+const msg=t=>{$('#m').textContent=t};
+function shell(h){app.innerHTML=`<header><b>🚀 Birlikte Yükseliyoruz</b><span id="on"></span></header><nav>${nb('home','Alanlar')}${nb('lb','Yarışma')}${me.is_admin?nb('adm','Yönetim'):''}<button onclick="out()">Çıkış</button></nav><main>${h}</main><footer>Kurum çalışanından kurum çalışanlarına ücretsiz uygulama</footer>`;upOn()}
+function loginV(){app.innerHTML=`<div class="lg"><h1>🚀 Birlikte Yükseliyoruz</h1><p>Kurum çalışanından kurum çalışanlarına ücretsiz uygulama</p><input id="u" placeholder="Kullanıcı adı" autocapitalize="none"><input id="p" type="password" placeholder="Şifre"><p id="err"></p><button class="b" onclick="login()">Giriş yap</button></div>`}
+async function login(){const{error}=await sb.auth.signInWithPassword({email:em($('#u').value),password:$('#p').value});if(error)return $('#err').textContent='Kullanıcı adı veya şifre hatalı.';boot()}
+async function out(){await flush();await sb.auth.signOut();location.reload()}
+async function boot(){const{data:{session}}=await sb.auth.getSession();if(!session)return loginV();
+const{data}=await sb.from('profiles').select('*').eq('id',session.user.id).single();me=data;
+fields=(await sb.from('fields').select('*').order('sort_order')).data||[];presence();go('home')}
+function presence(){ch=sb.channel('online',{config:{presence:{key:me.id}}});
+ch.on('presence',{event:'sync'},()=>{online=Object.values(ch.presenceState()).map(a=>a[0].name);upOn()});
+ch.subscribe(s=>{if(s==='SUBSCRIBED')ch.track({name:me.full_name||me.username})})}
+function upOn(){const o=$('#on');if(o)o.textContent='🟢 '+online.length+' çevrimiçi';const l=$('#ol');if(l)l.textContent='Şu an çevrimiçi: '+online.join(', ')}
+async function flush(){const s=secs;secs=0;if(s>=5&&cur.topic)await sb.from('study_sessions').insert({user_id:me.id,topic_id:cur.topic.id,seconds:s})}
+async function go(v,a){clearInterval(tm);await flush();view=v;cur=a||{};
+({home,field:fieldV,topic:topicV,lb,adm})[v]()}
+async function home(){const{data:t}=await sb.rpc('leaderboard');
+const top=t&&t[0]&&t[0].total_seconds>0?`<div class="top">🏆 En çok çalışan: <b>${esc(t[0].full_name||t[0].username)}</b> (${fm(t[0].total_seconds)})</div>`:'';
+shell(`${top}<h2>Çalışmak istediğin alanı seç</h2><div class="g">${fields.map(f=>`<div class="c" onclick="go('field',{f:${f.id}})"><i>${IC[f.name]||'📘'}</i>${esc(f.name)}</div>`).join('')}</div>`)}
+async function fieldV(){const f=fields.find(x=>x.id==cur.f);const{data}=await sb.from('topics').select('id,title').eq('field_id',f.id).order('id');
+shell(`<h2>${IC[f.name]||''} ${esc(f.name)}</h2>${(data||[]).map(t=>`<div class="c" onclick="go('topic',{tid:${t.id}})">${esc(t.title)}</div>`).join('')||'<p>Bu alana henüz konu eklenmedi.</p>'}<button class="b" onclick="go('home')">← Alanlara dön</button>`)}
+async function topicV(){const[a,b]=await Promise.all([sb.from('topics').select('*').eq('id',cur.tid).single(),sb.from('questions').select('*').eq('topic_id',cur.tid).order('id')]);
+const t=a.data,qs=b.data||[];cur.topic=t;Q={};qs.forEach(q=>Q[q.id]=q);secs=0;
+tm=setInterval(()=>{if(!document.hidden){secs++;if(secs>=60)flush()}},1000);
+shell(`<h2>${esc(t.title)}</h2><div class="tabs"><button id="t1" class="a" onclick="tab(1)">📖 Notlar</button><button id="t2" onclick="tab(2)">✍️ Sorular (${qs.length})</button></div>
+<div id="p1" class="note">${esc(t.notes||'Bu konuya henüz not eklenmedi.')}</div>
+<div id="p2" hidden>${qs.map((q,i)=>`<div class="q" id="q${q.id}"><span class="k">${q.kind=='cikmis'?'Çıkmış soru':'Çalışma sorusu'}</span><p>${i+1}. ${esc(q.question_text)}</p>${'ABCDE'.split('').map(l=>q['option_'+l.toLowerCase()]?`<button class="o" data-l="${l}" onclick="ans(${q.id},'${l}')">${l}) ${esc(q['option_'+l.toLowerCase()])}</button>`:'').join('')}</div>`).join('')||'<p>Bu konuda henüz soru yok.</p>'}</div>
+<button class="b" onclick="go('field',{f:${t.field_id}})">← Konulara dön</button>`)}
+function tab(n){$('#p1').hidden=n!=1;$('#p2').hidden=n!=2;$('#t1').className=n==1?'a':'';$('#t2').className=n==2?'a':''}
+async function ans(id,l){const q=Q[id],box=$('#q'+id);
+box.querySelectorAll('.o').forEach(b=>{b.disabled=true;if(b.dataset.l==q.correct)b.classList.add('ok');else if(b.dataset.l==l)b.classList.add('no')});
+if(q.explanation)box.insertAdjacentHTML('beforeend',`<div class="ex">💡 ${esc(q.explanation)}</div>`);
+await sb.from('answers').insert({user_id:me.id,question_id:id,selected:l,is_correct:l==q.correct})}
+async function lb(){const{data}=await sb.rpc('leaderboard');
+shell(`<h2>🏆 Yarışma Tablosu</h2><p id="ol"></p><table><tr><th>#</th><th>Ad</th><th>Süre</th><th>Doğru</th></tr>${(data||[]).map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.full_name||r.username)}</td><td>${fm(r.total_seconds)}</td><td>${r.correct_count}</td></tr>`).join('')}</table>`)}
+function parseQ(t){const out=[];
+for(const b of t.replace(/\r/g,'').split(/\n\s*(?=\d+\s*[.)]\s)/)){const o={};let q=[],c=null,a=null,m;
+for(const l of b.split('\n').map(x=>x.trim()).filter(Boolean)){
+if(m=l.match(/^(?:cevap|doğru cevap|yanıt)\s*[:\-]?\s*([A-Ea-e])/i))a=m[1].toUpperCase();
+else if(m=l.match(/^\(?([A-Ea-e])[.)]\s*(.+)/)){c=m[1].toUpperCase();o[c]=m[2]}
+else if(c)o[c]+=' '+l;else q.push(l)}
+const qt=q.join(' ').replace(/^\d+\s*[.)]\s*/,'');
+if(qt&&a&&o.A&&o.B)out.push({question_text:qt,option_a:o.A,option_b:o.B,option_c:o.C,option_d:o.D,option_e:o.E,correct:a})}return out}
+async function adm(){const{data}=await sb.from('topics').select('id,title,field_id').order('id');
+const fo=fields.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join(''),
+to=(data||[]).map(t=>`<option value="${t.id}">${esc(fields.find(f=>f.id==t.field_id)?.name)} – ${esc(t.title)}</option>`).join('');
+shell(`<h2>Yönetim</h2><p id="m"></p>
+<div class="f"><h3>1. Kullanıcı ekle</h3><small>Her satır: Ad Soyad;kullaniciadi;şifre (kullanıcı adı küçük harf, Türkçe karaktersiz; şifre en az 6 karakter)</small><textarea id="nu"></textarea><button class="b" onclick="addUsers()">Kullanıcıları ekle</button></div>
+<div class="f"><h3>2. Konu ekle</h3><select id="tf">${fo}</select><input id="tt" placeholder="Konu başlığı"><textarea id="tn" placeholder="Konu notları (yapıştır ya da Word yükle)"></textarea><input type="file" id="tw" accept=".docx" onchange="readDoc('tw','tn')"><button class="b" onclick="addTopic()">Konuyu kaydet</button></div>
+<div class="f"><h3>3. Soru yükle</h3><select id="qt">${to}</select><select id="qk"><option value="calisma">Çalışma sorusu</option><option value="cikmis">Çıkmış soru</option></select>
+<small>Biçim: "1. Soru metni", ardından A) B) C) D) E) şıkları ve "Cevap: C" satırı</small><textarea id="qx"></textarea><input type="file" id="qw" accept=".docx" onchange="readDoc('qw','qx')"><button class="b" onclick="addQ()">Soruları kaydet</button></div>`)}
+async function readDoc(i,t){const f=$('#'+i).files[0];if(!f)return;msg('Word okunuyor…');const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});$('#'+t).value=r.value;msg('Word okundu ✔')}
+async function addUsers(){const c=supabase.createClient(U,K,{auth:{persistSession:false,autoRefreshToken:false}});let ok=0,er=[];
+for(const l of $('#nu').value.split('\n').map(x=>x.trim()).filter(Boolean)){const[n,u,p]=l.split(';').map(x=>x&&x.trim());
+const{error}=await c.auth.signUp({email:em(u||''),password:p||'',options:{data:{full_name:n}}});error?er.push((u||l)+': '+error.message):ok++}
+msg(ok+' kullanıcı eklendi.'+(er.length?' Hatalar: '+er.join(' | '):''))}
+async function addTopic(){const{error}=await sb.from('topics').insert({field_id:+$('#tf').value,title:$('#tt').value,notes:$('#tn').value});msg(error?error.message:'Konu kaydedildi ✔');if(!error)adm()}
+async function addQ(){const r=parseQ($('#qx').value).map(x=>({...x,topic_id:+$('#qt').value,kind:$('#qk').value}));
+if(!r.length)return msg('Soru bulunamadı. Biçimi kontrol et (şıklar ve "Cevap: X" satırı gerekli).');
+for(let i=0;i<r.length;i+=100){const{error}=await sb.from('questions').insert(r.slice(i,i+100));if(error)return msg(error.message)}
+msg(r.length+' soru kaydedildi ✔')}
+boot();
+</script></body></html>
