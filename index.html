@@ -44,9 +44,12 @@ function shell(h){app.innerHTML=`<header><b>🚀 Birlikte Yükseliyoruz</b><span
 function loginV(){app.innerHTML=`<div class="lg"><h1>🚀 Birlikte Yükseliyoruz</h1><p>Kurum çalışanından kurum çalışanlarına ücretsiz uygulama</p><input id="u" placeholder="Kullanıcı adı" autocapitalize="none"><input id="p" type="password" placeholder="Şifre"><p id="err"></p><button class="b" onclick="login()">Giriş yap</button></div>`}
 async function login(){const{error}=await sb.auth.signInWithPassword({email:em($('#u').value),password:$('#p').value});if(error)return $('#err').textContent='Kullanıcı adı veya şifre hatalı.';boot()}
 async function out(){await flush();await sb.auth.signOut();location.reload()}
-async function boot(){const{data:{session}}=await sb.auth.getSession();if(!session)return loginV();
-const{data}=await sb.from('profiles').select('*').eq('id',session.user.id).single();me=data;
-fields=(await sb.from('fields').select('*').order('sort_order')).data||[];presence();go('home')}
+async function boot(){try{const{data:{session}}=await sb.auth.getSession();if(!session)return loginV();
+const{data}=await sb.from('profiles').select('*').eq('id',session.user.id).single();
+if(!data){await sb.auth.signOut();return loginV()}
+me=data;fields=(await sb.from('fields').select('*').order('sort_order')).data||[];presence();go('home')}
+catch(e){try{await sb.auth.signOut()}catch(x){}loginV();$('#err').textContent='Bağlantı hatası: '+e.message}}
+window.onerror=m=>{app.insertAdjacentHTML('beforeend','<p style="padding:16px;color:#dc2626">Hata: '+m+'</p>')};
 function presence(){ch=sb.channel('online',{config:{presence:{key:me.id}}});
 ch.on('presence',{event:'sync'},()=>{online=Object.values(ch.presenceState()).map(a=>a[0].name);upOn()});
 ch.subscribe(s=>{if(s==='SUBSCRIBED')ch.track({name:me.full_name||me.username})})}
